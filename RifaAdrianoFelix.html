@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifa Online - Sistema de Gerenciamento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 60px; /* Espaço para o footer mobile */
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .header-info {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            margin-bottom: 1rem;
+            border: none;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+            z-index: 10;
+        }
+        
+        .search-container input {
+            padding-left: 40px;
+            border-radius: 50px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-btn {
+            flex: 1;
+            min-width: 120px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+        }
+        
+        .rifa-item {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+        
+        .rifa-item:hover {
+            background-color: #f0f8ff;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .rifa-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rifa-number {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .rifa-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 50px;
+        }
+        
+        .rifa-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+        
+        .rifa-buyer {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rifa-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            flex: 1;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 50px;
+        }
+        
+        .sold {
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .paid {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .sold.paid {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border: none;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            border: none;
+        }
+        
+        .mobile-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 0.75rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .footer-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            color: #6c757d;
+            cursor: pointer;
+        }
+        
+        .footer-btn i {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .footer-btn.active {
+            color: var(--secondary-color);
+        }
+        
+        /* Modal adjustments for mobile */
+        .modal-content {
+            border-radius: 12px;
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem;
+        }
+        
+        .modal-body {
+            padding: 1.5rem 1rem;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #e9ecef;
+            padding: 1rem;
+        }
+        
+        /* Winner Modal Styles */
+        #winner-canvas {
+            display: none;
+        }
+        
+        .winner-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-top: 1rem;
+        }
+        
+        .winner-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        /* Desktop specific styles */
+        @media (min-width: 768px) {
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+            }
+            
+            .header-info {
+                text-align: right;
+                margin-top: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .mobile-footer {
+                display: none;
+            }
+            
+            body {
+                padding-bottom: 0;
+            }
+        }
+        
+        /* Animation for filtering */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <h2 class="mb-0"><i class="bi bi-ticket-perforated"></i> Rifa Online</h2>
+                    <p class="mb-0 small">Sistema de gerenciamento de rifa</p>
+                </div>
+                <div class="header-info">
+                    <p class="mb-0 small">Prêmio: <strong>1° RELÓGIO | 2° 150,00 </strong></p>
+                    <p class="mb-0 small">RIFA: <strong>ADRIANO FELIX</strong></p>
+                    <button id="desktop-winner-button" class="btn btn-warning btn-sm mt-2 d-none d-md-block">
+                        <i class="bi bi-trophy"></i> Sortear Vencedor
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-rifas">100</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="sold-rifas">0</div>
+                <div class="stat-label">Vendidas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="paid-rifas">0</div>
+                <div class="stat-label">Pagas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="available-rifas">100</div>
+                <div class="stat-label">Disponíveis</div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-search"></i> Gerenciamento de Rifas
+            </div>
+            <div class="card-body">
+                <div class="search-container">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="search-input" class="form-control" placeholder="Buscar por nome...">
+                </div>
+                
+                <div class="filter-buttons">
+                    <button type="button" class="btn btn-outline-primary filter-btn active" data-filter="all">Todas</button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" data-filter="available">Disponíveis</button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" data-filter="sold">Vendidas</button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" data-filter="paid">Pagas</button>
+                </div>
+                
+                <div id="rifas-container">
+                    <!-- Rifas serão carregadas aqui via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar rifa -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Rifa <span id="modal-rifa-number"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome da Rifa:</label>
+                        <input type="text" class="form-control" id="modal-rifa-name" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Comprador:</label>
+                        <input type="text" class="form-control" id="modal-rifa-buyer" placeholder="Nome do comprador">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="modal-rifa-paid">
+                        <label class="form-check-label" for="modal-rifa-paid">Pagamento confirmado</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="modal-save-btn">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para escolher o vencedor -->
+    <div class="modal fade" id="winnerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trophy"></i> Sortear Vencedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="winner-number" class="form-label">Número Sorteado:</label>
+                        <select class="form-select" id="winner-number">
+                            <option value="">Selecione o número vencedor</option>
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="winner-prize" class="form-label">Prêmio Conquistado:</label>
+                        <select class="form-select" id="winner-prize">
+                            <option value="1° RELÓGIO">1° RELÓGIO</option>
+                            <option value="2° 150,00">2° 150,00</option>
+                        </select>
+                    </div>
+                    <div class="text-center">
+                        <button id="generate-winner-image" class="btn btn-success">
+                            <i class="bi bi-image"></i> Gerar Imagem do Vencedor
+                        </button>
+                    </div>
+                    <div id="winner-image-container" class="text-center mt-3" style="display: none;">
+                        <img id="winner-image" class="winner-image" src="" alt="Vencedor da Rifa">
+                        <div class="winner-actions">
+                            <button id="download-winner-image" class="btn btn-primary">
+                                <i class="bi bi-download"></i> Baixar Imagem
+                            </button>
+                            <button id="share-winner-image" class="btn btn-info">
+                                <i class="bi bi-share"></i> Compartilhar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas para gerar a imagem do vencedor (oculto) -->
+    <canvas id="winner-canvas" width="800" height="400"></canvas>
+
+    <!-- Mobile Footer -->
+    <div class="mobile-footer d-md-none">
+        <div class="footer-btn active" id="footer-home">
+            <i class="bi bi-house"></i>
+            <span>Início</span>
+        </div>
+        <div class="footer-btn" id="footer-search">
+            <i class="bi bi-search"></i>
+            <span>Buscar</span>
+        </div>
+        <div class="footer-btn" id="footer-winner">
+            <i class="bi bi-trophy"></i>
+            <span>Sorteio</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dados iniciais das rifas
+            const rifasData = [
+                // Primeira cartela (50 nomes)
+                "MARIA", "GRAZIELA", "CLAUDIA", "REGINA", "VILMA",
+                "FERNANDA", "EMÍLIA", "DANIELA", "SANDRA", "ZULEIKA",
+                "MARISA", "EMANOELE", "DOLORES", "CÉLIA", "BERENICE",
+                "SOLANGE", "ÂNGELA", "GUIOMAR", "MARGOT", "DALILA",
+                "ANADARK", "CRISTINA", "DÉBORA", "ELIANE", "GENILDA",
+                "ROSÁLIA", "SIMONE", "HELENA", "VALQUIRIA", "ANDRÉA",
+                "CLEIDE", "ELAINE", "ROBERTA", "GLÓRIA", "SUZANA",
+                "ADRIANA", "OLGA", "ISABEL", "JULIANA", "KÁTIA",
+                "IRENE", "DAYANE", "LETÍCIA", "MARTA", "PAULA",
+                "MARGELA", "OLÍVIA", "JOANA", "LENICE DE RAZ", "FÁTIMA",
+                "ROSIMEIRE", "DENISE", "ELIZABETH", "CLAUDETE", "MIKAELE",
+                "CELESTE", "AURORA", "ROSÁNGELA", "LOURDES", "ISAURA",
+                "MÓNICA", "LEONOR", "JANETE", "RAQUEL", "VIRGÍNIA",
+                "CAMILA", "ROSELI", "VALÉRIA", "ADELAIDE", "SALETE",
+                "RAISSA", "NATACHA", "BRUNA", "ARIANE", "CAROLINE",
+                "BEATRIZ", "JULIA", "JOSIANE", "TAIRENE", "MILENA",
+                "ELEN", "SUELEN", "KAREN", "BIANCA", "ISABELA",
+                "TAMIRES", "MICHELE", "JANAINA", "LARISSA", "TAILANE",
+                
+                // Segunda cartela (50 nomes)
+                "ZUMIRA", "SHEILA", "CLEUZA", "ANTÔNIA", "JOELMA",
+                "IOLANDA", "MIRLAM", "OLINDA", "NORMA", "LUCIANA",
+                "ALESSANDRA", "CLARICE", "SÔNIA", "DIRCE", "MARLENE",
+                "JAQUELINE", "NOÉMIA", "MARGARIDA", "PATRÍCIA", "ESTELA",
+                "DINORA", "MÁRCIA", "ROSANA", "SILVANA", "NEUSA",
+                "MARGARETE", "EUGÉNIA", "RENATA", "NAZARÉ", "MIRTES",
+                "ALDINA", "AMANDA", "GEOVANA", "LÍVIA", "LUIZA",
+                "JOYCE", "NAIDA", "VIVIANE", "SELMA", "NOLVA",
+                "LUCIA", "SOCORRO", "GRAÇA", "DILMA", "LUCIMARA",
+                "ADELIANA", "VANDA", "ELIZANGELA", "KARINA", "TEREZA",
+                "ALZENI", "ANDRESA", "FABIANA", "GIZELE", "IRINELDA",
+                "JAIANE", "JALIDIANE", "LENA", "LILIANE", "CAROL",
+                "SUELI", "ALBA", "VANESSA", "ELIZIANE", "ZEFINHA",
+                "RILARY", "FLÁVIA", "ALINE", "TAIANE", "ROAGA",
+                "TAYLHANE", "IVONETE", "DORA", "RITA", "FRANCISCA",
+                "JUCCELIA", "PAOLA", "TALITA", "NENA", "ROSE",
+                "JOSELIA", "SARA", "LAIZ", "ASHILEY", "CRISTIANE",
+                "SAMARA", "MARIANE", "GERALDINA", "GISLAINE", "MARINA",
+                "DELAIDE", "DARA", "LANA", "LAVINHA", "JUSSARA",
+                "VANUBIA", "RUBIANA", "DUKARME", "JOSELI", "FRANCIMARA",
+                "ARIELE", "VALCILENE", "VANEIDE", "BERNADETE", "ZILDA",
+                "RAFAELA", "MAIZA", "LORENA", "SAMIRA", "KEINA"
+            ];
+
+            // Inicializar aplicação
+            initializeApp();
+
+            function initializeApp() {
+                // Carregar dados do localStorage ou inicializar
+                let rifas = JSON.parse(localStorage.getItem('rifas')) || [];
+                
+                // Se não existir dados salvos, inicializar com dados padrão
+                if (rifas.length === 0) {
+                    rifas = rifasData.map((name, index) => ({
+                        id: index + 1,
+                        name: name,
+                        buyer: "",
+                        paid: false
+                    }));
+                    localStorage.setItem('rifas', JSON.stringify(rifas));
+                }
+                
+                // Carregar rifas na interface
+                renderRifas(rifas);
+                updateStats(rifas);
+                
+                // Configurar eventos
+                setupEventListeners(rifas);
+                
+                // Configurar eventos do sorteio
+                setupWinnerEventListeners(rifas);
+            }
+
+            function renderRifas(rifas, filter = "all", searchTerm = "") {
+                const rifasContainer = document.getElementById('rifas-container');
+                rifasContainer.innerHTML = '';
+                
+                let filteredRifas = rifas;
+                
+                // Aplicar filtro
+                if (filter !== "all") {
+                    filteredRifas = rifas.filter(rifa => {
+                        if (filter === "available") return !rifa.buyer;
+                        if (filter === "sold") return rifa.buyer;
+                        if (filter === "paid") return rifa.paid;
+                        return true;
+                    });
+                }
+                
+                // Aplicar busca
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    filteredRifas = filteredRifas.filter(rifa => 
+                        rifa.name.toLowerCase().includes(term) || 
+                        (rifa.buyer && rifa.buyer.toLowerCase().includes(term))
+                    );
+                }
+                
+                // Renderizar rifas
+                filteredRifas.forEach(rifa => {
+                    const rifaElement = document.createElement('div');
+                    rifaElement.className = 'rifa-item fade-in';
+                    
+                    if (rifa.buyer) rifaElement.classList.add('sold');
+                    if (rifa.paid) rifaElement.classList.add('paid');
+                    
+                    let statusClass = 'bg-info';
+                    let statusText = 'Disponível';
+                    
+                    if (rifa.paid) {
+                        statusClass = 'bg-success';
+                        statusText = 'Paga';
+                    } else if (rifa.buyer) {
+                        statusClass = 'bg-warning';
+                        statusText = 'Vendida';
+                    }
+                    
+                    rifaElement.innerHTML = `
+                        <div class="rifa-header">
+                            <div class="rifa-number">${rifa.id}</div>
+                            <span class="rifa-status badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="rifa-name">${rifa.name}</div>
+                        <div class="rifa-buyer">${rifa.buyer || '<em>Nenhum comprador</em>'}</div>
+                        <div class="rifa-actions">
+                            <button class="btn btn-sm btn-primary action-btn edit-btn" data-id="${rifa.id}">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            ${rifa.buyer ? `
+                                <button class="btn btn-sm btn-outline-danger action-btn clear-btn" data-id="${rifa.id}">
+                                    <i class="bi bi-x-circle"></i> Limpar
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    rifasContainer.appendChild(rifaElement);
+                });
+                
+                // Atualizar contadores
+                updateStats(rifas);
+                
+                // Mostrar mensagem se não houver resultados
+                if (filteredRifas.length === 0) {
+                    rifasContainer.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="bi bi-search" style="font-size: 2rem; color: #6c757d;"></i>
+                            <p class="mt-2">Nenhuma rifa encontrada</p>
+                        </div>
+                    `;
+                }
+            }
+
+            function updateStats(rifas) {
+                const total = rifas.length;
+                const sold = rifas.filter(r => r.buyer).length;
+                const paid = rifas.filter(r => r.paid).length;
+                const available = total - sold;
+                
+                document.getElementById('total-rifas').textContent = total;
+                document.getElementById('sold-rifas').textContent = sold;
+                document.getElementById('paid-rifas').textContent = paid;
+                document.getElementById('available-rifas').textContent = available;
+            }
+
+            function setupEventListeners(rifas) {
+                const searchInput = document.getElementById('search-input');
+                const filterButtons = document.querySelectorAll('.filter-btn');
+                let currentFilter = "all";
+                
+                // Evento de busca
+                searchInput.addEventListener('input', function() {
+                    renderRifas(rifas, currentFilter, this.value);
+                });
+                
+                // Eventos de filtro
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        currentFilter = this.getAttribute('data-filter');
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        this.classList.add('active');
+                        renderRifas(rifas, currentFilter, searchInput.value);
+                    });
+                });
+                
+                // Eventos de edição (delegação de eventos para elementos dinâmicos)
+                document.addEventListener('click', function(e) {
+                    // Botão editar
+                    if (e.target.classList.contains('edit-btn') || e.target.closest('.edit-btn')) {
+                        const btn = e.target.classList.contains('edit-btn') ? e.target : e.target.closest('.edit-btn');
+                        const id = parseInt(btn.getAttribute('data-id'));
+                        openEditModal(rifas, id);
+                    }
+                    
+                    // Botão limpar
+                    if (e.target.classList.contains('clear-btn') || e.target.closest('.clear-btn')) {
+                        const btn = e.target.classList.contains('clear-btn') ? e.target : e.target.closest('.clear-btn');
+                        const id = parseInt(btn.getAttribute('data-id'));
+                        clearRifa(rifas, id);
+                    }
+                });
+                
+                // Evento do modal de edição
+                document.getElementById('modal-save-btn').addEventListener('click', function() {
+                    saveRifaChanges(rifas);
+                });
+                
+                // Eventos do footer mobile
+                document.getElementById('footer-home').addEventListener('click', function() {
+                    document.querySelectorAll('.footer-btn').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    // Rolagem para o topo
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+                
+                document.getElementById('footer-search').addEventListener('click', function() {
+                    document.querySelectorAll('.footer-btn').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    // Foca no campo de busca
+                    searchInput.focus();
+                });
+                
+                document.getElementById('footer-winner').addEventListener('click', function() {
+                    document.querySelectorAll('.footer-btn').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    // Abre o modal de sorteio
+                    openWinnerModal(rifas);
+                });
+                
+                // Evento do botão de sorteio no desktop
+                document.getElementById('desktop-winner-button').addEventListener('click', function() {
+                    openWinnerModal(rifas);
+                });
+            }
+            
+            function setupWinnerEventListeners(rifas) {
+                // Evento para gerar a imagem do vencedor
+                document.getElementById('generate-winner-image').addEventListener('click', function() {
+                    const winnerNumber = document.getElementById('winner-number').value;
+                    const winnerPrize = document.getElementById('winner-prize').value;
+                    
+                    if (!winnerNumber) {
+                        showToast('Selecione um número vencedor!', 'error');
+                        return;
+                    }
+                    
+                    // Encontrar a rifa vencedora
+                    const winningRifa = rifas.find(rifa => rifa.id === parseInt(winnerNumber));
+                    
+                    if (!winningRifa) {
+                        showToast('Número não encontrado!', 'error');
+                        return;
+                    }
+                    
+                    // Gerar a imagem do vencedor
+                    generateWinnerImage(winningRifa, winnerPrize);
+                });
+                
+                // Evento para baixar a imagem
+                document.getElementById('download-winner-image').addEventListener('click', function() {
+                    const link = document.createElement('a');
+                    link.download = `vencedor-rifa-${document.getElementById('winner-number').value}.png`;
+                    link.href = document.getElementById('winner-image').src;
+                    link.click();
+                });
+                
+                // Evento para compartilhar a imagem
+                document.getElementById('share-winner-image').addEventListener('click', function() {
+                    // Verificar se a API de compartilhamento está disponível
+                    if (navigator.share) {
+                        const winnerNumber = document.getElementById('winner-number').value;
+                        const winnerPrize = document.getElementById('winner-prize').value;
+                        const winningRifa = rifas.find(rifa => rifa.id === parseInt(winnerNumber));
+                        
+                        navigator.share({
+                            title: 'Vencedor da Rifa',
+                            text: `🎉 Parabéns ${winningRifa.buyer || winningRifa.name} pelo prêmio ${winnerPrize} na rifa ${winnerNumber}!`,
+                            url: window.location.href
+                        })
+                        .then(() => console.log('Compartilhado com sucesso'))
+                        .catch((error) => console.log('Erro ao compartilhar:', error));
+                    } else {
+                        showToast('Seu navegador não suporta compartilhamento nativo', 'info');
+                    }
+                });
+            }
+
+            function openEditModal(rifas, id) {
+                const rifa = rifas.find(r => r.id === id);
+                if (!rifa) return;
+                
+                document.getElementById('modal-rifa-number').textContent = rifa.id;
+                document.getElementById('modal-rifa-name').value = rifa.name;
+                document.getElementById('modal-rifa-buyer').value = rifa.buyer || '';
+                document.getElementById('modal-rifa-paid').checked = rifa.paid;
+                document.getElementById('modal-save-btn').setAttribute('data-id', id);
+                
+                const modal = new bootstrap.Modal(document.getElementById('editModal'));
+                modal.show();
+            }
+
+            function saveRifaChanges(rifas) {
+                const id = parseInt(document.getElementById('modal-save-btn').getAttribute('data-id'));
+                const buyer = document.getElementById('modal-rifa-buyer').value.trim();
+                const paid = document.getElementById('modal-rifa-paid').checked;
+                
+                const index = rifas.findIndex(r => r.id === id);
+                if (index === -1) return;
+                
+                rifas[index].buyer = buyer;
+                rifas[index].paid = paid;
+                
+                // Se não há comprador, garantir que paid seja false
+                if (!buyer) {
+                    rifas[index].paid = false;
+                }
+                
+                localStorage.setItem('rifas', JSON.stringify(rifas));
+                
+                // Fechar modal e atualizar interface
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                renderRifas(rifas);
+                
+                // Mostrar feedback visual
+                showToast('Alterações salvas com sucesso!', 'success');
+            }
+
+            function clearRifa(rifas, id) {
+                if (!confirm('Tem certeza que deseja limpar esta rifa? Isso removerá o comprador e o status de pagamento.')) return;
+                
+                const index = rifas.findIndex(r => r.id === id);
+                if (index === -1) return;
+                
+                rifas[index].buyer = "";
+                rifas[index].paid = false;
+                
+                localStorage.setItem('rifas', JSON.stringify(rifas));
+                renderRifas(rifas);
+                
+                // Mostrar feedback visual
+                showToast('Rifa limpa com sucesso!', 'info');
+            }
+
+            function openWinnerModal(rifas) {
+                const winnerSelect = document.getElementById('winner-number');
+                
+                // Limpar opções existentes
+                winnerSelect.innerHTML = '<option value="">Selecione o número vencedor</option>';
+                
+                // Adicionar apenas rifas vendidas e pagas como opções
+                const paidRifas = rifas.filter(rifa => rifa.paid);
+                
+                paidRifas.forEach(rifa => {
+                    const option = document.createElement('option');
+                    option.value = rifa.id;
+                    option.textContent = `Nº ${rifa.id} - ${rifa.name} (${rifa.buyer})`;
+                    winnerSelect.appendChild(option);
+                });
+                
+                // Se não houver rifas pagas, mostrar todas as vendidas
+                if (paidRifas.length === 0) {
+                    const soldRifas = rifas.filter(rifa => rifa.buyer);
+                    
+                    soldRifas.forEach(rifa => {
+                        const option = document.createElement('option');
+                        option.value = rifa.id;
+                        option.textContent = `Nº ${rifa.id} - ${rifa.name} (${rifa.buyer})`;
+                        winnerSelect.appendChild(option);
+                    });
+                    
+                    if (soldRifas.length === 0) {
+                        winnerSelect.innerHTML = '<option value="">Nenhuma rifa vendida ainda</option>';
+                    }
+                }
+                
+                // Esconder a imagem anterior
+                document.getElementById('winner-image-container').style.display = 'none';
+                
+                // Abrir o modal
+                const modal = new bootstrap.Modal(document.getElementById('winnerModal'));
+                modal.show();
+            }
+
+            function generateWinnerImage(winningRifa, prize) {
+                const canvas = document.getElementById('winner-canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Limpar o canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Fundo com gradiente
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#2c3e50');
+                gradient.addColorStop(1, '#3498db');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Adicionar título
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 40px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎉 VENCEDOR DA RIFA 🎉', canvas.width / 2, 70);
+                
+                // Adicionar informações do prêmio
+                ctx.font = '30px Arial';
+                ctx.fillText('Prêmio: ' + prize, canvas.width / 2, 120);
+                
+                // Adicionar número da rifa
+                ctx.font = 'bold 50px Arial';
+                ctx.fillText('Nº ' + winningRifa.id, canvas.width / 2, 190);
+                
+                // Adicionar nome do vencedor
+                ctx.font = 'bold 35px Arial';
+                ctx.fillText(winningRifa.buyer || winningRifa.name, canvas.width / 2, 250);
+                
+                // Adicionar rodapé
+                ctx.font = '20px Arial';
+                ctx.fillText('Rifa: ADRIANO FELIX', canvas.width / 2, 330);
+                ctx.fillText('Parabéns pelo prêmio!', canvas.width / 2, 360);
+                
+                // Converter canvas para imagem e exibir
+                const dataURL = canvas.toDataURL('image/png');
+                const winnerImage = document.getElementById('winner-image');
+                winnerImage.src = dataURL;
+                
+                // Mostrar o container da imagem
+                document.getElementById('winner-image-container').style.display = 'block';
+            }
+
+            function showToast(message, type = 'info') {
+                // Criar elemento de toast
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} border-0`;
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('aria-live', 'assertive');
+                toast.setAttribute('aria-atomic', 'true');
+                toast.style.position = 'fixed';
+                toast.style.bottom = '80px';
+                toast.style.right = '10px';
+                toast.style.zIndex = '1060';
+                toast.style.maxWidth = '100%';
+                
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                `;
+                
+                document.body.appendChild(toast);
+                
+                // Mostrar o toast
+                const bsToast = new bootstrap.Toast(toast, {
+                    autohide: true,
+                    delay: 3000
+                });
+                bsToast.show();
+                
+                // Remover o toast do DOM após ser escondido
+                toast.addEventListener('hidden.bs.toast', function() {
+                    document.body.removeChild(toast);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
